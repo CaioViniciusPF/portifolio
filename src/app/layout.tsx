@@ -25,9 +25,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Caio Vinicius — Desenvolvedor Frontend",
+  title: "Caio Vinicius | Desenvolvedor Full Stack",
   description:
-    "Portfolio e currículo online. Playground de estudos com GSAP.",
+    "Portfólio e currículo online de um desenvolvedor full stack em formação. Playground de estudos com GSAP.",
 };
 
 export default function RootLayout({

@@ -5,9 +5,9 @@ export const siteData: SiteData = {
     greeting: "Olá, me chamo",
     name: "Caio Vinicius",
     roles: [
-      "Sou desenvolvedor web e estudante de engenharia da computação na UFC - Universidade Federal do Ceará.",
+      "Sou desenvolvedor full stack em formação e estudante de engenharia da computação na UFC - Universidade Federal do Ceará.",
     ],
-    bio: "Desenvolvedor Front-end com experiência em React, Next.js e TypeScript. Passagem pela Altlab/UFC e pela Empresa Júnior GTI. Apaixonado por interfaces e animações fluidas.",
+    bio: "Desenvolvedor full stack em formação, com experiência profissional em front-end com React, Next.js e TypeScript. Bolsista no projeto SEATIC/UFC, com passagem pela Altlab/UFC e pela Empresa Júnior GTI.",
     photo: "/images/hero.jpeg",
     scrollLabel: "scroll",
     cta: {
@@ -30,15 +30,15 @@ export const siteData: SiteData = {
     eyebrow: "sobre mim",
     title: "Sobre mim",
     paragraphs: [
-      "Desenvolvedor Front-end com experiência prática em React, Next.js, TypeScript e Tailwind CSS, com foco em interfaces responsivas e consumo de APIs REST.",
-      "Fui bolsista no laboratório Altlab da UFC, onde desenvolvi o sistema WiseControl — integrando front-end e back-end com Next.js, React e MUI. Antes disso, atuei como Diretor de Projetos na Empresa Júnior GTI, liderando equipe e entregando aplicações para clientes reais.",
-      "Estudo GSAP e Three.js para aprofundar animações web e experiências interativas — este site é o laboratório disso.",
+      "Desenvolvedor full stack em formação. Profissionalmente, construo interfaces com React, Next.js e TypeScript; nos meus projetos, desenvolvo aplicações completas, do banco de dados ao deploy.",
+      "Hoje sou bolsista no projeto SEATIC da UFC, responsável pelas telas de um sistema para uma empresa parceira, do design no Figma à implementação. Antes, no laboratório Altlab, integrei o front-end do sistema WiseControl às APIs REST do back-end, e fui Diretor de Projetos na Empresa Júnior GTI, liderando entregas para clientes reais.",
+      "Nos projetos pessoais, o back-end é em Python com FastAPI, SQLite e pytest. E estudo GSAP e Three.js para aprofundar animações web. Este site é o laboratório disso.",
     ],
     highlights: [
       { label: "Localização", value: "Fortaleza, CE" },
-      { label: "Formação", value: "Eng. Computação — UFC" },
+      { label: "Formação", value: "Eng. Computação, UFC" },
       { label: "Experiência", value: "~3 anos" },
-      { label: "Foco", value: "Front-end" },
+      { label: "Foco", value: "Full stack" },
     ],
   },
 
@@ -47,16 +47,20 @@ export const siteData: SiteData = {
     title: "Habilidades",
     groups: [
       {
-        category: "Frontend",
-        skills: ["React", "Next.js", "TypeScript", "JavaScript", "HTML5", "CSS3", "Tailwind CSS", "MUI"],
+        category: "Back-end e dados",
+        skills: ["Node.js", "NestJS", "Python", "FastAPI", "PostgreSQL", "Supabase", "SQLite", "APIs REST", "pytest"],
+      },
+      {
+        category: "Front-end",
+        skills: ["React", "Next.js", "TypeScript", "JavaScript", "HTML5", "CSS3", "Tailwind CSS", "MUI", "GSAP", "Design Responsivo"],
+      },
+      {
+        category: "Mobile",
+        skills: ["React Native", "Expo", "NativeWind"],
       },
       {
         category: "Ferramentas",
-        skills: ["Git", "GitHub", "Figma", "Node.js"],
-      },
-      {
-        category: "Outros",
-        skills: ["APIs REST", "Design Responsivo", "WordPress", "PHP"],
+        skills: ["Git", "GitHub", "Linux", "Figma", "WordPress", "PHP (básico)"],
       },
     ],
   },
@@ -70,13 +74,13 @@ export const siteData: SiteData = {
         title: "Livo",
         description: "App de registro de crises de enxaqueca, feito por cinco estudantes da UFC. Minha parte: arquitetura offline-first, auditoria de segurança do banco e o design system.",
         tech: ["React Native", "Expo", "TypeScript", "Supabase"],
-        context: "UFC — equipe de 5",
+        context: "UFC, equipe de 5",
         github: "github.com/MetodoLima/Livo-Enxaqueca",
       },
       {
         title: "telegram-monitor",
         description: "Monitor pessoal de promoções em grupos do Telegram: regras por palavra-chave e preço, alerta por bot e tela de configuração. Roda a custo zero numa VM da Oracle.",
-        tech: ["Python", "JavaScript", "HTML/CSS", "Oracle Cloud"],
+        tech: ["Python", "FastAPI", "SQLite", "pytest", "Oracle Cloud"],
         context: "Pessoal",
         image: "/images/projects/telegram-monitor.png",
         github: "github.com/CaioViniciusPF/telegram-monitor",
@@ -85,11 +89,11 @@ export const siteData: SiteData = {
         title: "WiseControl",
         description: "Sistema de monitoramento e controle desenvolvido para o laboratório Altlab da UFC. Interface com Next.js, React e MUI integrada a APIs REST do back-end.",
         tech: ["Next.js", "React", "MUI", "TypeScript"],
-        context: "Altlab — UFC",
+        context: "Altlab, UFC",
       },
       {
         title: "Portfólio",
-        description: "Este site — portfólio pessoal e playground de estudos com GSAP. Cada seção explora uma feature diferente da biblioteca.",
+        description: "Este site: portfólio pessoal e playground de estudos com GSAP. Cada seção explora uma feature diferente da biblioteca.",
         tech: ["Next.js", "GSAP", "TypeScript", "Tailwind CSS"],
         context: "Pessoal",
         github: "github.com/CaioViniciusPF/portfolio",
@@ -104,7 +108,19 @@ export const siteData: SiteData = {
     items: [
       {
         role: "Desenvolvedor Front-end",
-        company: "Altlab — UFC",
+        company: "Projeto SEATIC, UFC",
+        period: "Nov/2026 – Atual",
+        location: "Fortaleza, CE",
+        description: [
+          "Responsável pelas telas de um sistema desenvolvido pelo laboratório para uma empresa parceira.",
+          "Design das interfaces no Figma e implementação do front-end a partir delas.",
+          "Trabalho em equipe com as áreas de requisitos e desenvolvimento, em contato com o sistema legado do cliente.",
+        ],
+        tech: ["Figma", "Git", "GitLab"],
+      },
+      {
+        role: "Desenvolvedor Front-end",
+        company: "Altlab, UFC",
         period: "Ago/2025 – Mai/2026",
         location: "Fortaleza, CE · Remoto",
         description: [
@@ -156,7 +172,7 @@ export const siteData: SiteData = {
     email: "freirescaiovini@gmail.com",
     emailLabel: "Email",
     github: "github.com/CaioViniciusPF",
-    linkedin: "linkedin.com/in/caiovinicius",
+    linkedin: "linkedin.com/in/caiovinicius-dev",
     location: "Fortaleza, CE",
     locationLabel: "Localização",
     form: {
