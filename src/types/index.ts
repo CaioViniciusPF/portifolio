@@ -1,10 +1,7 @@
 export interface HeroData {
   greeting: string;
   name: string;
-  roles: string[];
-  bio?: string;
-  photo?: string;
-  scrollLabel: string;
+  role: string;
   cta: {
     primary: { label: string; href: string };
     secondary: { label: string; href: string };
@@ -16,9 +13,26 @@ export interface NavLink {
   href: string;
 }
 
+export interface ConstellationLabel {
+  name: string;
+  ra: number;
+  dec: number;
+}
+
+export interface SkyContent {
+  label: string;
+  turn: string;
+  note: string;
+  // Norte, leste, sul e oeste, nessa ordem.
+  compass: [string, string, string, string];
+  constellations: ConstellationLabel[];
+}
+
 export interface AboutData {
-  eyebrow: string;
   title: string;
+  photo: string;
+  photoAlt: string;
+  sky: SkyContent;
   paragraphs: string[];
   highlights: { label: string; value: string }[];
 }
@@ -29,8 +43,8 @@ export interface SkillGroup {
 }
 
 export interface SkillsData {
-  eyebrow: string;
   title: string;
+  usedInLabel: string;
   groups: SkillGroup[];
 }
 
@@ -44,7 +58,6 @@ export interface ExperienceItem {
 }
 
 export interface ExperienceData {
-  eyebrow: string;
   title: string;
   educationTitle: string;
   items: ExperienceItem[];
@@ -70,13 +83,12 @@ export interface ContactFormContent {
   };
   submit: string;
   sending: string;
+  sent: string;
   success: string;
   error: string;
 }
 
 export interface ContactData {
-  eyebrow: string;
-  title: string;
   ctaHeadline: string;
   description: string;
   email: string;
@@ -90,27 +102,40 @@ export interface ContactData {
 
 export interface ProjectItem {
   title: string;
+  // Forma que os pontos assumem ao chegar no projeto (ver components/atlas/shapes.ts).
+  shape: "mascot" | "screen" | "dashboard" | "planet";
   description: string;
   tech: string[];
   context: string;
-  image?: string;
+  image?: { src: string; alt: string; width: number; height: number };
+  note?: string;
   link?: string;
   github?: string;
 }
 
 export interface ProjectsData {
-  eyebrow: string;
   title: string;
+  codeLabel: string;
   viewSiteLabel: string;
   items: ProjectItem[];
 }
 
 export type Locale = "pt" | "en";
 
+export interface SettingsContent {
+  title: string;
+  close: string;
+  theme: { label: string; light: string; dark: string; system: string };
+  motion: { label: string; hint: string };
+  comet: { label: string; hint: string };
+  intro: { label: string; hint: string };
+}
+
 export interface SiteData {
   hero: HeroData;
   nav: NavLink[];
   resumeLabel: string;
+  settings: SettingsContent;
   about: AboutData;
   skills: SkillsData;
   projects: ProjectsData;

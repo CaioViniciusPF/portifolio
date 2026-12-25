@@ -1,18 +1,20 @@
 ---
 name: Portfólio Caio Vinicius
-description: Portfólio-laboratório de GSAP/three.js — pontilhismo espacial com rigor editorial
+description: Atlas celeste: os mesmos pontos formam o nome, o céu e cada projeto
 colors:
   coral-nebulosa: "#d55d63"
   teal-anel: "#548c82"
   creme-solar: "#fcfade"
   vinho-eclipse: "#452d3d"
-  malva-apagada: "#7a6070"
+  malva-apagada: "#6d5463"
   poeira-de-estrela: "#f0eed4"
   ouro-palido: "#d1ce95"
   meia-noite-sideral: "#12122b"
+  teal-claro: "#6fb0a4"
   salvia-lunar: "#aaaa91"
-  cinza-poeira: "#848478"
-  cinza-cratera: "#383845"
+  cinza-poeira: "#b4b3a6"
+  noite-surface: "#1d1d3d"
+  noite-borda: "#3d3d58"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, sans-serif"
@@ -45,152 +47,73 @@ spacing:
   block: "48px"
   section: "128px"
   section-lg: "160px"
-components:
-  button-primary:
-    backgroundColor: "{colors.coral-nebulosa}"
-    textColor: "{colors.creme-solar}"
-    typography: "{typography.label}"
-    rounded: "{rounded.sm}"
-    padding: "12px 24px"
-  button-outline:
-    backgroundColor: "transparent"
-    textColor: "{colors.coral-nebulosa}"
-    rounded: "{rounded.sm}"
-    padding: "8px 16px"
-  card:
-    backgroundColor: "{colors.poeira-de-estrela}"
-    textColor: "{colors.vinho-eclipse}"
-    rounded: "{rounded.md}"
-    padding: "20px"
-  input:
-    backgroundColor: "{colors.poeira-de-estrela}"
-    textColor: "{colors.vinho-eclipse}"
-    rounded: "{rounded.md}"
-    padding: "12px 16px"
-  tag:
-    backgroundColor: "transparent"
-    textColor: "{colors.malva-apagada}"
-    typography: "{typography.label}"
-    rounded: "{rounded.sm}"
-    padding: "2px 8px"
 ---
 
 # Design System: Portfólio Caio Vinicius
 
-## 1. Overview
+## 1. Conceito
 
-**Creative North Star: "O Planetário Pontilhista"**
+**Atlas celeste.** O tema claro é a carta celeste impressa em papel creme. O tema escuro é o céu de verdade. Os pontos são os mesmos nos dois, e atravessam a página inteira: formam o nome, viram o céu de Fortaleza, desenham cada projeto e terminam num envelope.
 
-Um planetário é uma sala onde o cosmos vira espetáculo coreografado — e é isso que este site é. A matéria-prima visual é o **ponto**: o planeta do Hero, os anéis, as estrelas, a nuvem morfante do Contact são todos nuvens de pontos nas cores do tema, nunca superfícies sólidas. O projetor desse planetário é o **GSAP**: o motion não decora, ele é a assinatura — typewriter, SplitText com máscara, pin + scrub horizontal, timeline desenhada, morph 3D. Cada seção existe para demonstrar uma capacidade diferente da biblioteca; repetir o mesmo efeito em dois lugares é falha de repertório.
+A ideia única substitui a regra antiga de "um efeito de GSAP diferente por seção". Uma animação nova só entra se servir a essa ideia.
 
-Ao redor do espetáculo, rigor editorial: tipografia display pesada e apertada, prosa contida em colunas legíveis, voz "code" em mono para tudo que é meta (navegação, tags, datas). A separação entre seções é só respiro — sem linhas, sem alternância de cor, sem divisores (já testados e descartados). O sistema rejeita explicitamente o template de portfólio dev genérico: grids de cards uniformes, pills de skills, hero-metric.
+O que não muda: o texto é sempre HTML real, legível sem o canvas, e a página continua leve.
 
-**Key Characteristics:**
-- Pontilhismo WebGL nas cores do tema — decoração lê tokens em runtime e sobrevive à troca claro/escuro
-- Motion GSAP como assinatura, com branch `REDUCED` funcional em todo `useGSAP`
-- Editorial: display Bricolage forte + prosa Instrument + voz mono JetBrains
-- Plano por doutrina: profundidade vem de cor e borda, não de sombra
-- Dois céus (claro solar, escuro sideral) trocados por CSS custom properties com View Transition circular
+## 2. Cores
 
-## 2. Colors
+| Papel | Claro | Escuro |
+|---|---|---|
+| Fundo | #fcfade | #12122b |
+| Texto | #452d3d | #fcfade |
+| Texto secundário | #6d5463 | #b4b3a6 |
+| Destaque | #d55d63 | #6fb0a4 |
+| Superfície | #f0eed4 | #1d1d3d |
+| Borda | #d1ce95 | #3d3d58 |
 
-Dois céus para o mesmo planetário: o claro é papel quente sob luz de dia; o escuro é o espaço de verdade — os mesmos pontos brilham diferente em cada um.
+- Toda cor de componente entra por token (`var(--color-*)`). O motor WebGL lê os mesmos tokens e observa a classe do `<html>`.
+- Alpha do Tailwind em token (`text-accent/70`) é ignorado e sai opaco. Usar `opacity-*` ou `color-mix`.
+- O fundo tem uma onda de cor larga e lenta: creme e pêssego no claro, índigo e azul-petróleo no escuro. Ela nunca pode atrapalhar a leitura.
 
-### Primary
-- **Coral de Nebulosa** (#d55d63): o accent do tema claro — CTAs, sublinhados, o ponto final do nome, seleção de texto. É a cor que assina.
-- **Teal de Anel** (#548c82): primary do tema claro e accent do tema escuro — segunda voz dos pontos WebGL, hovers e CTAs no escuro.
+## 3. Tipografia
 
-### Secondary
-- **Sálvia Lunar** (#aaaa91): primary do tema escuro — segunda voz dos pontos sobre o navy.
-- **Ouro Pálido** (#d1ce95): borda e secondary do tema claro — hairlines de 1px, divisórias de grid.
+- **Bricolage Grotesque** (display): nome, títulos de seção, projeto e cargo. Peso 700, espaçamento apertado.
+- **Instrument Sans** (texto): leitura, menu, botões e rótulos. Medida máxima perto de 60 caracteres.
+- **JetBrains Mono** (código): só logo, currículo, seletor de idioma, tecnologias, períodos e hora do céu.
+- Sem rótulo em caixa alta acima dos títulos e sem numeração decorativa.
 
-### Neutral
-- **Creme Solar** (#fcfade): fundo do tema claro e texto do tema escuro.
-- **Meia-Noite Sideral** (#12122b): fundo do tema escuro — o céu profundo do planetário.
-- **Vinho de Eclipse** (#452d3d): texto principal do tema claro.
-- **Malva Apagada** (#7a6070): texto secundário do claro. **Cinza-Poeira** (#848478): texto secundário e secondary do escuro.
-- **Poeira de Estrela** (#f0eed4): surface do claro (cards, inputs, mídia). **Cinza de Cratera** (#383845): surface e borda do escuro.
+## 4. Profundidade
 
-### Named Rules
-**A Regra do Token Único.** Toda cor entra por token Tailwind mapeado para `var(--color-*)` — nunca hex hardcoded em componente. Decoração WebGL/JS lê os tokens via `getComputedStyle` e observa a classe do `<html>` (MutationObserver) para retween na troca de tema.
+Superfícies planas: a separação vem de espaço, cor e linha de 1px. Não há sombras. Não há divisor entre seções. Linha condutora e alternância de cor já foram testadas e descartadas.
 
-**A Regra da Opacidade Honesta.** Modificadores de alpha do Tailwind (`text-accent/70`, `bg-x/[0.07]`) são **silenciosamente ignorados** neste projeto (tokens sem `<alpha-value>`) — a classe gera cor 100% opaca. Transparência se faz com `opacity-*` em elemento dedicado, sempre.
+## 5. Componentes
 
-## 3. Typography
+- **Preenchimento dos botões:** um eclipse em miniatura. Um círculo cresce de onde o mouse entrou e some por onde ele saiu, em meio segundo. Vale para botões, filtros, currículo, idioma e tema. Ao apertar, o botão cede 3%.
+- **Botão principal:** fundo na cor do texto, letra na cor do fundo, preenche com o destaque. **Secundário:** borda de 1px, preenche com a cor do texto.
+- **Enviar:** a frase dá lugar a um ponto em órbita e depois a um certo desenhado, sem o botão mudar de tamanho. No erro, balança uma vez.
+- **Links de texto:** no hover, o sublinhado sai pela direita e é redesenhado pela esquerda.
+- **Configurações:** botão redondo no header que cresce e vira o painel; o ícone vira um X. Tema em seletor deslizante; movimento, cometa e abertura em interruptores (ligado é o sol, desligado a lua cobre o sol). Só entra opção que ajuda quem visita; cor, velocidade e quantidade de estrelas são decisão de design. No celular fica no canto do menu e cresce para cima.
+- **Foto do Sobre:** inclina até 13 graus na direção do mouse, com um brilho que acompanha a ponta do cometa, e volta devagar. No toque, fica parada.
+- **Interações novas:** suaves, com começo e fim visíveis. Nada muda de cor de uma vez. Referência de tempos: transitions.dev.
+- **Menu:** transparente no topo e com fundo quando a página rola. Link ativo sublinhado. No celular, tela cheia com fundo sólido.
+- **Troca de tema:** botão em forma de eclipse. Um círculo cresce a partir dele e revela o tema novo, com uma coroa de luz na borda.
+- **Troca de idioma:** as letras embaralham no lugar e param no idioma novo. Nenhuma linha pula e nada além do texto se mexe.
+- **Filtro de Habilidades:** botões por projeto que acendem as tecnologias usadas e apagam as outras.
+- **Campos do formulário:** rótulo acima, borda de 1px, no foco o rótulo muda para o destaque e um halo acende em volta. O campo invisível `company` é proteção contra spam, não remover.
+- **Cursor:** ponto de luz que deixa um rastro no caminho exato do mouse. O rastro afina, perde força e some em cerca de um terço de segundo. Sobre link ou botão o ponto vira um anel fino, para não cobrir o texto. Só com mouse; some nos campos de formulário e com movimento reduzido.
 
-**Display Font:** Bricolage Grotesque (sans-serif)
-**Body Font:** Instrument Sans (sans-serif)
-**Label/Mono Font:** JetBrains Mono (monospace)
+## 6. Movimento
 
-**Character:** display grotesca com personalidade e peso máximo contra prosa humanista discreta — e a terceira voz, mono, que dá o sotaque de código do site (typewriter do Hero, navegação numerada, tags, datas).
+- **Abertura:** é uma viagem em 3D. Começa em cor sólida; uns pontos vêm do fundo, outros entram por trás da câmera e passam grandes e desfocados. Todos seguem curvas desencontradas, sem parar, e freiam ao formar o nome. Dura 3,5 segundos em toda visita, independente do carregamento: uns 2 com os pontos surgindo e o resto formando o nome. Rolar, clicar ou teclar acelera.
+- **Carregamento:** dura só o necessário. O anel de pontos aparece apenas se passar de 0,7 segundo.
+- **Rolagem:** cada transformação precisa de percurso suficiente para não parecer travada.
+- **Anéis:** só no planeta e na carta. A metade de trás some atrás do objeto e a da frente cobre o objeto.
+- **Movimento reduzido:** página completa e parada, com os desenhos já formados.
 
-### Hierarchy
-- **Display** (700, `clamp(3.5rem, 12vw, 8rem)`, lh 0.95, ls -0.03em): só o nome no Hero. Uma vez por página.
-- **Headline** (700, 3rem → 4.5rem no desktop, ls -0.02em): título de cada seção; o do Contact sobe para 6rem como finale.
-- **Title** (700, 1.5rem–3rem): títulos de projeto, cargos da timeline, valores dos stats.
-- **Body** (400, 1rem–1.25rem, lh 1.625): prosa, sempre com trava de medida (`max-w-[45ch]`–`[60ch]`).
-- **Label** (400, 0.75rem–0.875rem, tracking 0.1em, uppercase quando rótulo): tudo que é mono — nav, tags, labels de form, datas, contextos.
+## 7. Não fazer
 
-### Named Rules
-**A Regra das Três Vozes.** Display fala manchete, Instrument fala prosa, mono fala código. Um elemento nunca troca de voz: se é meta-informação (rótulo, data, tag, nav), é mono; se é leitura, é Instrument; se é impacto, é Bricolage.
-
-**A Regra do SplitText Inteiro.** Todo `SplitText.create` de headline que pode quebrar linha usa `type: "chars, words"` — só `"chars"` deixa o navegador quebrar no meio da palavra.
-
-## 4. Elevation
-
-Plano por doutrina. A profundidade vem de **camadas de cor** (surface sobre background), **hairlines de 1px** (`border-border`) e **oclusão pontilhista** (decoração WebGL atrás do conteúdo com `-z-10`). Sombra existe em exatamente dois lugares, ambos com justificativa física: a navbar ganha `shadow-lg` quando flutua sobre conteúdo rolado, e a forma 3D do Contact projeta uma sombra elíptica estática no "chão" para parecer que flutua. Qualquer sombra nova precisa de uma justificativa física equivalente.
-
-### Named Rules
-**A Regra do Plano.** Superfícies são planas em repouso. Se um elemento parece precisar de sombra para se destacar, o problema é de cor ou de espaço — resolva lá.
-
-**A Regra do Isolate.** Filho decorativo com `-z-10` dentro de elemento com `bg-*` exige `relative isolate` no pai — sem stacking context próprio, o filho é pintado atrás do fundo do pai e some.
-
-## 5. Components
-
-Refinados e contidos: cantos discretos, bordas de 1px, hovers de cor — a personalidade fica com o motion GSAP, não com o chrome. Nenhum componente grita.
-
-### Buttons
-- **Shape:** cantos levemente arredondados (4px)
-- **Primary:** fundo Coral de Nebulosa, texto Creme Solar, mono semibold, `12px 24px`; hover baixa opacity para 0.8
-- **Outline (Currículo):** borda 1px accent, texto accent, mono; hover preenche com accent via GSAP (`scaleX` da esquerda) e inverte o texto — a versão CSS equivalente é background-fill com transição
-- **Ghost (nav/menu):** só texto mono com sublinhado de 1px que cresce da esquerda no hover
-
-### Chips (tags de tecnologia)
-- **Style:** mono 0.75rem, borda 1px `border`, texto muted, `2px 8px`, cantos 4px — sem fundo
-- **State:** estáticas; nunca viram "pills" coloridas
-
-### Cards / Containers
-- **Corner Style:** 8px
-- **Background:** surface (Poeira de Estrela / Cinza de Cratera) sobre background — o contraste das camadas é a elevação
-- **Shadow Strategy:** nenhuma (Regra do Plano)
-- **Border:** 1px `border`; hover troca para accent junto com o texto
-- **Internal Padding:** 20px
-
-### Inputs / Fields
-- **Style:** fundo surface, borda 1px `border`, 8px de raio, `12px 16px`; label mono uppercase 0.75rem acima
-- **Focus:** borda vira accent (`focus:border-accent`), sem ring nem glow
-- **Honeypot:** campo `company` invisível fora da tela — parte do contrato do form, não remover
-
-### Navigation
-- Links mono 0.875rem com prefixo numerado em accent (`01.`–`05.`), sublinhado de 1px que persiste no link ativo (IntersectionObserver) e cresce no hover; navbar transparente no topo, `bg-background` + blur + hairline quando rolada; menu mobile é overlay **sólido** (nunca translúcido com blur — ghosting no Chromium)
-
-### Pontilhismo WebGL (componente-assinatura)
-Nuvens de `THREE.Points` com shader próprio: planeta+anel+estrelas do Hero (com fluido de mouse via flowmap) e forma morfante do Contact. Contrato de higiene obrigatório: cores dos tokens + MutationObserver, pausa fora de vista, DPR cap 1.5, disposal no unmount, não montar em reduced-motion, guard de tamanho zero.
-
-## 6. Do's and Don'ts
-
-### Do:
-- **Do** usar os tokens do tema para toda cor — inclusive em shaders, via `getComputedStyle` + MutationObserver.
-- **Do** dar a todo `useGSAP` os dois branches (`MOTION_OK` completo, `REDUCED` com `gsap.set` para o estado final) e disparar eventos de contrato (`hero:ready`) nos dois.
-- **Do** restringir scrub/parallax/pin a desktop (≥768px); mobile ganha reveals simples.
-- **Do** dar fallback `motion-reduce:` em Tailwind a qualquer layout responsivo que dependa de JS/GSAP para funcionar (ex.: galeria horizontal de Projects).
-- **Do** manter cada seção demonstrando uma feature GSAP diferente — o site é a prova do skill.
-
-### Don't:
-- **Don't** reproduzir o "template de portfólio dev genérico": grids de cards uniformes, pills de skills, hero-metric (anti-referência do PRODUCT.md).
-- **Don't** reintroduzir divisores visuais entre seções — linha condutora SVG (ScrollThread) e alternância de cor com selos de gradiente **já foram testadas e revertidas**; a separação é espaço em branco.
-- **Don't** usar modificador de alpha do Tailwind em token do tema (`/70`, `/[0.07]`) — sai 100% opaco; use `opacity-*`.
-- **Don't** aplicar `transition-transform` CSS em elemento que o GSAP anima via transform — o elemento trava no meio do tween.
-- **Don't** combinar `backdrop-filter` com `clip-path` animado, nem usar overlay fullscreen translúcido — ghosting no Chromium; overlay de menu é sólido.
-- **Don't** adicionar efeito 3D pesado: sem novo canvas WebGL sem lazy load, DPR cap, pausa fora de vista e branch reduced-motion (anti-referência do PRODUCT.md).
-- **Don't** hardcodar string visível em componente — todo texto vem de `data.ts`/`data.en.ts`, sempre nos dois idiomas.
+- Grid de cards iguais, pills de tecnologia, número gigante com rótulo pequeno.
+- Segundo canvas WebGL ou biblioteca 3D. Forma nova entra no motor que já existe.
+- Tela real do WiseControl sem autorização do laboratório.
+- `transition-transform` em elemento animado pelo GSAP.
+- `backdrop-filter` com `clip-path` animado, ou menu de tela cheia translúcido.
+- Texto visível escrito direto no componente.

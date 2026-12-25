@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { ReactLenis, useLenis } from "lenis/react";
-import { gsap, ScrollTrigger, REDUCED } from "@/lib/gsap";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useSettings } from "@/lib/settings";
 
 function GsapTickerDriver() {
   const lenis = useLenis();
@@ -24,24 +25,25 @@ function GsapTickerDriver() {
   return null;
 }
 
+// Irmão do conteúdo, e não pai: ligar ou desligar o movimento não remonta a página.
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const [reduced] = useState(
-    () => typeof window !== "undefined" && window.matchMedia(REDUCED).matches
-  );
-
-  if (reduced) return <>{children}</>;
+  const { reduced } = useSettings();
 
   return (
-    <ReactLenis
-      root
-      options={{
-        autoRaf: false,
-        duration: 1.1,
-        anchors: { offset: -80 },
-      }}
-    >
-      <GsapTickerDriver />
+    <>
+      {!reduced && (
+        <ReactLenis
+          root
+          options={{
+            autoRaf: false,
+            duration: 1.1,
+            anchors: { offset: -80 },
+          }}
+        >
+          <GsapTickerDriver />
+        </ReactLenis>
+      )}
       {children}
-    </ReactLenis>
+    </>
   );
 }

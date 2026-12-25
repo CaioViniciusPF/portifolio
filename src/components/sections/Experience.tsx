@@ -1,14 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  gsap,
-  useGSAP,
-  ScrollTrigger,
-  SplitText,
-  MOTION_OK,
-  REDUCED,
-} from "@/lib/gsap";
+import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
+import { isReduced, useSettings } from "@/lib/settings";
+import { Text } from "@/components/ui/Text";
 import type { ExperienceData, EducationItem } from "@/types";
 
 interface ExperienceProps {
@@ -18,10 +13,11 @@ interface ExperienceProps {
 
 export default function Experience({ data, education }: ExperienceProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<SVGPathElement>(null);
   const educationRef = useRef<HTMLDivElement>(null);
+  const presented = useRef(false);
+  const { reduced } = useSettings();
 
   useGSAP(
     () => {
@@ -46,31 +42,15 @@ export default function Experience({ data, education }: ExperienceProps) {
       });
       ro.observe(timeline);
 
-      const mm = gsap.matchMedia();
-
-      mm.add(REDUCED, () => {
-        gsap.set(progress, { drawSVG: "100%" });
+      const still = isReduced();
+      // As entradas tocam uma vez; religar o movimento não esconde o que já foi lido.
+      if (still || presented.current) {
         gsap.set(timeline.querySelectorAll("[data-dot]"), { scale: 1 });
-        gsap.set(educationRef.current, { autoAlpha: 1, y: 0 });
-      });
+      }
 
-      mm.add(MOTION_OK, () => {
-        const split = SplitText.create(headingRef.current, {
-          type: "chars, words",
-          mask: "chars",
-        });
-        gsap.from(split.chars, {
-          yPercent: 110,
-          duration: 0.8,
-          ease: "power4.out",
-          stagger: 0.03,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 75%",
-            once: true,
-          },
-        });
-
+      if (still) {
+        gsap.set(progress, { drawSVG: "100%" });
+      } else {
         gsap.fromTo(
           progress,
           { drawSVG: "0%" },
@@ -87,12 +67,10 @@ export default function Experience({ data, education }: ExperienceProps) {
           }
         );
 
-        gsap.utils
-          .toArray<HTMLElement>("[data-item]", timeline)
-          .forEach((item) => {
+        if (!presented.current) {
+          gsap.utils.toArray<HTMLElement>("[data-item]", timeline).forEach((item) => {
             const dot = item.querySelector("[data-dot]");
             const period = item.querySelector<HTMLElement>("[data-period]");
-            const periodText = period?.textContent ?? "";
 
             const tl = gsap.timeline({
               scrollTrigger: { trigger: item, start: "top 80%", once: true },
@@ -103,12 +81,7 @@ export default function Experience({ data, education }: ExperienceProps) {
               autoAlpha: 0,
               duration: 0.7,
               ease: "power3.out",
-            }).fromTo(
-              dot,
-              { scale: 0 },
-              { scale: 1, duration: 0.55, ease: "back.out(3)" },
-              0.15
-            );
+            }).fromTo(dot, { scale: 0 }, { scale: 1, duration: 0.55, ease: "back.out(3)" }, 0.15);
 
             if (period) {
               tl.to(
@@ -117,7 +90,7 @@ export default function Experience({ data, education }: ExperienceProps) {
                   duration: 0.9,
                   ease: "none",
                   scrambleText: {
-                    text: periodText,
+                    text: period.textContent ?? "",
                     chars: "0123456789",
                     speed: 0.4,
                   },
@@ -127,57 +100,49 @@ export default function Experience({ data, education }: ExperienceProps) {
             }
           });
 
-        gsap.from(educationRef.current, {
-          y: 24,
-          autoAlpha: 0,
-          duration: 0.6,
-          scrollTrigger: {
-            trigger: educationRef.current,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      });
+          gsap.from(educationRef.current, {
+            y: 24,
+            autoAlpha: 0,
+            duration: 0.6,
+            scrollTrigger: {
+              trigger: educationRef.current,
+              start: "top 85%",
+              once: true,
+            },
+          });
+        }
+      }
+      presented.current = true;
 
       return () => {
         ScrollTrigger.removeEventListener("refreshInit", syncRail);
         ro.disconnect();
       };
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [reduced], revertOnUpdate: true }
   );
 
   return (
     <section
       ref={sectionRef}
       id="experience"
-      className="relative isolate py-32 md:py-40 px-6"
+      data-atlas-stage
+      className="wrap grid gap-x-[clamp(1.75rem,5vw,5.5rem)] py-24 md:py-40 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
     >
-      <div
-        aria-hidden
-        className="absolute -z-10 pointer-events-none top-1/3 -left-52 w-[38rem] h-[38rem] opacity-[0.09] bg-[radial-gradient(closest-side,var(--color-primary),transparent_72%)]"
-      />
-      <div
-        aria-hidden
-        className="absolute -z-10 pointer-events-none top-10 right-0 w-[26rem] h-[26rem] opacity-[0.07] bg-[radial-gradient(closest-side,var(--color-accent),transparent_72%)]"
-      />
-      <div className="max-w-6xl mx-auto">
-        <h2
-          ref={headingRef}
-          className="font-display font-bold text-text-main text-5xl md:text-7xl tracking-[-0.02em] mb-16 md:mb-20"
-        >
-          {data.title}
-        </h2>
+      <div>
+        <Text
+          as="h2"
+          reveal
+          text={data.title}
+          className="mb-14 font-display text-5xl font-bold tracking-[-0.025em] md:mb-20 md:text-7xl"
+        />
 
-        <div ref={timelineRef} className="relative flex flex-col gap-0">
+        <div ref={timelineRef} className="relative flex flex-col">
           <div
             aria-hidden
-            className="pointer-events-none absolute left-[1.5px] top-0 w-px h-full bg-border"
+            className="pointer-events-none absolute left-[1.5px] top-0 h-full w-px bg-border"
           />
-          <svg
-            aria-hidden
-            className="pointer-events-none absolute left-0 top-0 w-1 h-full"
-          >
+          <svg aria-hidden className="pointer-events-none absolute left-0 top-0 h-full w-1">
             <path
               ref={progressRef}
               d="M2,0 L2,0"
@@ -188,64 +153,58 @@ export default function Experience({ data, education }: ExperienceProps) {
           </svg>
 
           {data.items.map((item, i) => (
-            <div key={i} data-item className="relative pl-8 pb-12 last:pb-0">
+            <div key={i} data-item className="relative pb-14 pl-8 last:pb-0">
               <span
                 data-dot
-                className="absolute -left-[3px] top-1 w-2.5 h-2.5 rounded-full bg-accent scale-0"
+                className="absolute -left-[3px] top-2 h-2.5 w-2.5 scale-0 rounded-full bg-accent"
               />
-
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-1">
-                <h3 className="text-xl font-bold text-text-main">{item.role}</h3>
-                <span data-period className="font-mono text-accent text-sm">
-                  {item.period}
-                </span>
+              <div className="mb-1 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+                <Text as="h3" text={item.role} className="font-display text-2xl font-bold" />
+                <Text
+                  text={item.period}
+                  data-period
+                  className="shrink-0 font-mono text-sm text-text-muted"
+                />
               </div>
-
-              <p className="font-mono text-text-muted text-sm mb-4">
-                {item.company} · {item.location}
-              </p>
-
-              <ul className="flex flex-col gap-1.5 mb-4">
-                {item.description.map((d, j) => (
-                  <li key={j} className="text-text-muted flex gap-2">
-                    <span className="text-accent mt-1 shrink-0">▸</span>
-                    {d}
-                  </li>
+              <Text
+                as="p"
+                text={`${item.company}, ${item.location}`}
+                className="mb-4 text-text-muted"
+              />
+              <ul className="mb-4 flex max-w-[60ch] list-disc flex-col gap-1.5 pl-5 leading-relaxed marker:text-accent">
+                {item.description.map((line, j) => (
+                  <Text key={j} as="li" text={line} />
                 ))}
               </ul>
-
-              <div className="flex flex-wrap gap-2">
-                {item.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="font-mono text-xs px-2.5 py-1 rounded border border-border text-text-muted"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
+              <p className="font-mono text-sm text-text-muted">{item.tech.join(", ")}</p>
             </div>
           ))}
         </div>
 
-        <div ref={educationRef} className="mt-16 pt-12 border-t border-border">
-          <p className="font-mono text-text-muted text-sm tracking-widest uppercase mb-6">
-            {data.educationTitle}
-          </p>
-          {education.map((e, i) => (
+        <div ref={educationRef} className="mt-16 border-t border-border pt-10">
+          <Text
+            as="h3"
+            text={data.educationTitle}
+            className="mb-5 font-display text-3xl font-bold"
+          />
+          {education.map((item, i) => (
             <div
               key={i}
-              className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1"
+              className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
             >
               <div>
-                <h3 className="text-lg font-bold text-text-main">{e.degree}</h3>
-                <p className="font-mono text-text-muted text-sm">
-                  {e.institution}
-                </p>
+                <Text as="p" text={item.degree} className="text-lg font-semibold" />
+                <Text as="p" text={item.institution} className="text-text-muted" />
               </div>
-              <span className="font-mono text-accent text-sm">{e.period}</span>
+              <Text text={item.period} className="shrink-0 font-mono text-sm text-text-muted" />
             </div>
           ))}
+        </div>
+      </div>
+
+      <div className="hidden lg:block">
+        <div className="sticky top-0 flex h-svh items-center">
+          <div data-atlas-slot="galaxy" aria-hidden className="aspect-square w-full" />
         </div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { gsap, useGSAP, MOTION_OK, REDUCED } from "@/lib/gsap";
+import { useEffect, useState, type FormEvent } from "react";
+import { Text } from "@/components/ui/Text";
 import type { ContactFormContent } from "@/types";
 
 interface ContactFormProps {
@@ -10,39 +10,20 @@ interface ContactFormProps {
 
 type Status = "idle" | "sending" | "success" | "error";
 
-const inputClasses =
-  "w-full px-4 py-3 bg-surface border border-border rounded-lg text-text-main text-sm placeholder:text-text-muted focus:outline-none focus:border-accent transition-colors duration-200";
+const SENT_FOR = 3200;
+const MIN_SENDING = 700;
 
 export default function ContactForm({ content }: ContactFormProps) {
-  const formRef = useRef<HTMLFormElement>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [delivered, setDelivered] = useState(false);
+  const busyLabel = status === "error" ? "idle" : status;
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add(REDUCED, () => {
-        gsap.set(formRef.current!.children, { opacity: 1, y: 0 });
-      });
-
-      mm.add(MOTION_OK, () => {
-        gsap.from(formRef.current!.children, {
-          y: 30,
-          opacity: 0,
-          duration: 0.5,
-          ease: "power2.out",
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: formRef.current,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      });
-    },
-    { scope: formRef }
-  );
+  useEffect(() => {
+    if (status !== "success") return;
+    const timer = window.setTimeout(() => setStatus("idle"), SENT_FOR);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,9 +33,12 @@ export default function ContactForm({ content }: ContactFormProps) {
     const formData = new FormData(form);
     setStatus("sending");
     setErrorMessage(null);
+    setDelivered(false);
+    // Segura o "enviando" por um instante para o botão não piscar quando a resposta é imediata.
+    const pause = new Promise((resolve) => setTimeout(resolve, MIN_SENDING));
 
     try {
-      const response = await fetch("/api/contact", {
+      const request = fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -64,6 +48,7 @@ export default function ContactForm({ content }: ContactFormProps) {
           company: formData.get("company"),
         }),
       });
+      const [response] = await Promise.all([request, pause]);
 
       if (!response.ok) {
         const data = await response.json().catch(() => null);
@@ -74,6 +59,7 @@ export default function ContactForm({ content }: ContactFormProps) {
 
       form.reset();
       setStatus("success");
+      setDelivered(true);
     } catch {
       setErrorMessage(content.error);
       setStatus("error");
@@ -81,8 +67,8 @@ export default function ContactForm({ content }: ContactFormProps) {
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate={false} className="space-y-5">
-      <h3 className="text-2xl font-bold text-text-main">{content.title}</h3>
+    <form onSubmit={handleSubmit} noValidate={false} className="space-y-5">
+      <Text as="h3" text={content.title} className="font-display text-2xl font-bold" />
 
       <input
         type="text"
@@ -95,9 +81,7 @@ export default function ContactForm({ content }: ContactFormProps) {
 
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
-          <label htmlFor="contact-name" className="block font-mono text-xs text-text-muted tracking-widest uppercase mb-2">
-            {content.fields.name.label}
-          </label>
+          <Text as="label" htmlFor="contact-name" text={content.fields.name.label} className="field-label" />
           <input
             id="contact-name"
             type="text"
@@ -105,13 +89,11 @@ export default function ContactForm({ content }: ContactFormProps) {
             required
             maxLength={100}
             placeholder={content.fields.name.placeholder}
-            className={inputClasses}
+            className="field"
           />
         </div>
         <div>
-          <label htmlFor="contact-email" className="block font-mono text-xs text-text-muted tracking-widest uppercase mb-2">
-            {content.fields.email.label}
-          </label>
+          <Text as="label" htmlFor="contact-email" text={content.fields.email.label} className="field-label" />
           <input
             id="contact-email"
             type="email"
@@ -119,15 +101,13 @@ export default function ContactForm({ content }: ContactFormProps) {
             required
             maxLength={200}
             placeholder={content.fields.email.placeholder}
-            className={inputClasses}
+            className="field"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="contact-message" className="block font-mono text-xs text-text-muted tracking-widest uppercase mb-2">
-          {content.fields.message.label}
-        </label>
+        <Text as="label" htmlFor="contact-message" text={content.fields.message.label} className="field-label" />
         <textarea
           id="contact-message"
           name="message"
@@ -135,26 +115,40 @@ export default function ContactForm({ content }: ContactFormProps) {
           maxLength={5000}
           rows={5}
           placeholder={content.fields.message.placeholder}
-          className={`${inputClasses} resize-y min-h-[120px]`}
+          className="field min-h-[120px] resize-y"
         />
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"
-          disabled={status === "sending"}
-          className="px-6 py-3 bg-accent text-background font-medium text-sm rounded-lg hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity duration-200"
+          data-status={status}
+          aria-busy={status === "sending"}
+          aria-disabled={status === "sending"}
+          className="fill button button-solid submit-button"
         >
-          {status === "sending" ? content.sending : content.submit}
+          <span data-for="idle" aria-hidden={busyLabel !== "idle"}>
+            <Text text={content.submit} />
+          </span>
+          <span data-for="sending" aria-hidden={busyLabel !== "sending"}>
+            <span aria-hidden className="submit-orbit" />
+            <Text text={content.sending} />
+          </span>
+          <span data-for="success" aria-hidden={busyLabel !== "success"}>
+            <svg aria-hidden viewBox="0 0 20 20" className="submit-check">
+              <path pathLength={1} d="M4 10.5l4 4 8-9" />
+            </svg>
+            <Text text={content.sent} />
+          </span>
         </button>
 
-        {status === "success" && (
-          <p role="status" className="text-sm text-accent font-medium">
+        {delivered && (
+          <p role="status" className="form-note font-medium">
             {content.success}
           </p>
         )}
         {status === "error" && (
-          <p role="alert" className="text-sm text-text-muted">
+          <p role="alert" className="form-note font-medium">
             {errorMessage ?? content.error}
           </p>
         )}

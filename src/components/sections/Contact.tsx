@@ -1,14 +1,6 @@
-"use client";
-
-import { useRef } from "react";
-import dynamic from "next/dynamic";
-import { gsap, useGSAP, SplitText, MOTION_OK, REDUCED } from "@/lib/gsap";
+import { Text } from "@/components/ui/Text";
 import type { ContactData } from "@/types";
 import ContactForm from "./ContactForm";
-
-const MorphShape = dynamic(() => import("@/components/three/MorphShape"), {
-  ssr: false,
-});
 
 interface ContactProps {
   data: ContactData;
@@ -59,143 +51,62 @@ const links = (data: ContactData) => [
 ];
 
 export default function Contact({ data }: ContactProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const descRef = useRef<HTMLParagraphElement>(null);
-  const cardsRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add(REDUCED, () => {
-        gsap.set(cardsRef.current!.children, { opacity: 1, y: 0 });
-      });
-
-      mm.add(MOTION_OK, () => {
-        const split = SplitText.create(headingRef.current, {
-          type: "chars, words",
-          mask: "chars",
-        });
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 75%",
-            once: true,
-          },
-        });
-
-        tl.from(split.chars, {
-          yPercent: 110,
-          duration: 0.9,
-          ease: "power4.out",
-          stagger: 0.02,
-        });
-        tl.from(
-          descRef.current,
-          { y: 20, opacity: 0, duration: 0.6 },
-          "-=0.4"
-        );
-
-        gsap.from(cardsRef.current!.children, {
-          y: 30,
-          opacity: 0,
-          duration: 0.5,
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: cardsRef.current,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      });
-    },
-    { scope: sectionRef }
-  );
-
   const contactLinks = links(data);
 
   return (
     <section
-      ref={sectionRef}
       id="contact"
-      className="relative isolate overflow-x-clip py-24 md:py-32 px-6"
+      data-atlas-stage
+      className="wrap flex min-h-svh flex-col justify-center py-24 md:py-32"
     >
-      <div
-        aria-hidden
-        className="absolute -z-10 pointer-events-none bottom-0 -left-40 w-[36rem] h-[36rem] opacity-10 bg-[radial-gradient(closest-side,var(--color-accent),transparent_72%)]"
+      <Text
+        as="h2"
+        reveal
+        text={data.ctaHeadline}
+        className="mb-5 font-display text-5xl font-bold tracking-[-0.03em] md:text-7xl xl:text-8xl"
       />
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-12 md:mb-16 max-w-3xl">
-          <h2
-            ref={headingRef}
-            className="font-display font-bold text-text-main text-5xl md:text-7xl tracking-[-0.02em] mb-5"
-          >
-            {data.ctaHeadline}
-          </h2>
-          <p ref={descRef} className="text-text-muted text-lg md:text-xl">
-            {data.description}
-          </p>
-        </div>
+      <Text
+        as="p"
+        text={data.description}
+        className="mb-12 max-w-[50ch] text-lg text-text-muted md:text-xl"
+      />
 
-        <div className="grid lg:grid-cols-2 gap-12">
-          <ContactForm content={data.form} />
-
-          <div aria-hidden className="hidden lg:block relative">
-            <MorphShape />
-          </div>
-        </div>
-
+      <div className="grid items-center gap-x-[clamp(1.75rem,6vw,6.5rem)] gap-y-10 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <ContactForm content={data.form} />
         <div
-          ref={cardsRef}
-          className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12"
-        >
-          {contactLinks.map((link) =>
-            link.href ? (
-              <a
-                key={link.label}
-                href={link.href}
-                target={link.href.startsWith("http") ? "_blank" : undefined}
-                rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="relative flex flex-col gap-3 p-5 bg-surface border border-border rounded-lg hover:border-accent hover:text-accent transition-colors duration-200 group"
-              >
-                {link.href.startsWith("http") && (
-                  <svg
-                    className="absolute top-4 right-4 w-3.5 h-3.5 text-text-muted group-hover:text-accent transition-colors duration-200"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                  </svg>
-                )}
-                <span className="text-text-muted group-hover:text-accent transition-colors duration-200">
-                  {link.icon}
-                </span>
-                <div>
-                  <p className="font-mono text-xs text-text-muted tracking-widest uppercase mb-0.5">
-                    {link.label}
-                  </p>
-                  <p className="text-text-main text-sm font-medium break-all">{link.value}</p>
-                </div>
-              </a>
-            ) : (
-              <div
-                key={link.label}
-                className="flex flex-col gap-3 p-5 bg-surface border border-border rounded-lg"
-              >
-                <span className="text-text-muted">{link.icon}</span>
-                <div>
-                  <p className="font-mono text-xs text-text-muted tracking-widest uppercase mb-0.5">
-                    {link.label}
-                  </p>
-                  <p className="text-text-main text-sm font-medium">{link.value}</p>
-                </div>
-              </div>
-            )
-          )}
-        </div>
+          data-atlas-slot="envelope"
+          aria-hidden
+          className="order-first aspect-square w-[min(80%,40svh)] justify-self-center md:order-none md:w-[min(100%,54svh)]"
+        />
       </div>
+
+      <ul className="mt-14 grid gap-x-8 gap-y-6 border-t border-border pt-8 sm:grid-cols-2 xl:grid-cols-4">
+        {contactLinks.map((link, i) => {
+          const external = link.href?.startsWith("http");
+          return (
+            <li key={i} className={`flex items-start gap-3 ${link.href ? "contact-item" : ""}`}>
+              <span aria-hidden className="contact-icon mt-0.5 text-accent">
+                {link.icon}
+              </span>
+              <div className="min-w-0">
+                <Text as="p" text={link.label} className="text-sm text-text-muted" />
+                {link.href ? (
+                  <a
+                    href={link.href}
+                    target={external ? "_blank" : undefined}
+                    rel={external ? "noopener noreferrer" : undefined}
+                    className="text-link break-all"
+                  >
+                    {link.value}
+                  </a>
+                ) : (
+                  <p>{link.value}</p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

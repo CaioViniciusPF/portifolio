@@ -1,62 +1,54 @@
-# Caio Vinicius — Frontend Portfolio
+# Caio Vinicius: portfólio
 
-> Single-page portfolio and GSAP animation playground built with Next.js 14, TypeScript, and Tailwind CSS.
+Portfólio de uma página em que os mesmos pontos formam o nome, o céu de Fortaleza e cada projeto. Feito com Next.js, TypeScript, GSAP e WebGL.
 
-![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=nextdotjs)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript)
-![GSAP](https://img.shields.io/badge/GSAP-3-88CE02?style=flat-square&logo=greensock)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-38bdf8?style=flat-square&logo=tailwindcss)
+**No ar:** [portfolio-caiovini.vercel.app](https://portfolio-caiovini.vercel.app)
 
-**Status: Work in Progress** 
----
+## O que tem
 
-## Why this exists
-
-Two goals in one project: a live portfolio , and a hands-on study of GSAP. Each section is mapped to a specific GSAP concept — so as the portfolio grows, so does the animation complexity.
-
----
-
-## What's built
-
-| Feature | Details |
+| Parte | Como funciona |
 |---|---|
-| Hero section | `TextPlugin` typing effect + staggered entrance via `gsap.timeline()` |
-| Navbar | Scroll-aware background, entrance animation with `gsap.from()` |
-| Dark mode | CSS custom properties themed via Tailwind |
-| Data layer | All content centralized in `src/lib/data.ts`, zero hardcoded strings |
-| Type safety | Full TypeScript with strict mode throughout |
+| Abertura | Os pontos surgem aos poucos e se reúnem no nome |
+| Sobre | O céu de Fortaleza calculado com um catálogo real de estrelas; dá para girar pelas horas do dia |
+| Habilidades | Uma constelação por área, com filtro que mostra o que foi usado em cada projeto |
+| Projetos | Os pontos se reorganizam na forma de cada projeto conforme a rolagem |
+| Tema | Claro é a carta impressa, escuro é o céu. A troca é um eclipse, com a View Transition API |
+| Idioma | Português e inglês, trocados letra por letra sem recarregar a página |
+| Configurações | Quem visita escolhe tema, movimento, cursor e se a abertura toca |
+| Contato | Formulário com validação, limite de envios e e-mail pelo Resend |
 
----
+Com "movimento reduzido" ligado no sistema, a página fica completa e parada.
 
 ## Stack
 
-- **Next.js 14** — App Router, server components
-- **TypeScript 5** — strict mode
-- **Tailwind CSS 3** — utility-first, CSS variables for theming
-- **GSAP 3** + **@gsap/react** — `useGSAP` hook (official React integration, replaces `useEffect` for animations)
+- Next.js 15 (App Router), React 19, TypeScript
+- Tailwind CSS 3 com variáveis CSS para os temas
+- GSAP 3 com `@gsap/react`, e Lenis para a rolagem
+- WebGL escrito à mão, sem biblioteca 3D
 
----
-
-## Running locally
+## Rodar localmente
 
 ```bash
 npm install
-npm run dev  
+npm run dev
 ```
 
----
+O formulário precisa de `RESEND_API_KEY` (veja `.env.example`).
 
-## Project structure
+## Estrutura
 
 ```
 src/
-  app/              → layout, page, global styles
+  app/                 layout, página, estilos e a rota do formulário
   components/
-    sections/       → one component per page section
-    ui/             → shared UI (Navbar, ...)
-    animations/     → reusable GSAP hooks (planned)
+    atlas/             motor de pontos, shaders, formas, céu e cursor
+    sections/          uma seção da página por arquivo
+    ui/                menu, tema, idioma, rolagem e texto traduzível
   lib/
-    data.ts         → all CV / portfolio content
-  types/
-    index.ts        → shared TypeScript interfaces
+    data.ts            todo o conteúdo em português
+    data.en.ts         o mesmo conteúdo em inglês
 ```
+
+## Crédito
+
+Dados de estrelas e constelações: [d3-celestial](https://github.com/ofrohn/d3-celestial), de Olaf Frohn, licença BSD-3-Clause.

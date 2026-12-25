@@ -27,8 +27,20 @@ const mono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Caio Vinicius | Desenvolvedor Full Stack",
   description:
-    "Portfólio e currículo online de um desenvolvedor full stack em formação. Playground de estudos com GSAP.",
+    "Portfólio de Caio Vinicius, desenvolvedor full stack em formação em Fortaleza: projetos, experiência e currículo.",
 };
+
+// Roda antes da primeira pintura: aplica as configurações salvas e segura a página em cor sólida para a abertura.
+// Se o script principal não chegar, a página aparece sozinha.
+const INTRO_SCRIPT = `
+var saved = {};
+try { saved = JSON.parse(localStorage.getItem("settings")) || {}; } catch (e) {}
+var reduced = "reduced" in saved ? saved.reduced : matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.documentElement.dataset.motion = reduced ? "reduced" : "full";
+if (!reduced && saved.intro !== false && !location.hash && scrollY < 40) {
+  document.documentElement.classList.add("intro");
+  setTimeout(function () { document.documentElement.classList.remove("intro"); }, 6000);
+}`;
 
 export default function RootLayout({
   children,
@@ -41,12 +53,15 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${display.variable} ${sans.variable} ${mono.variable}`}
     >
-      <body className="antialiased">
+      {/* Extensões do navegador marcam o body antes do React, e o Next acusava erro. */}
+      <body suppressHydrationWarning className="antialiased">
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
         <ThemeProvider>
           <LanguageProvider>
             <SmoothScroll>{children}</SmoothScroll>
           </LanguageProvider>
         </ThemeProvider>
+        <div aria-hidden className="corona" />
       </body>
     </html>
   );

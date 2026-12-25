@@ -1,7 +1,7 @@
-"use client";
-
-import { useRef } from "react";
-import { gsap, useGSAP, SplitText, MOTION_OK, DESKTOP, REDUCED } from "@/lib/gsap";
+import Image from "next/image";
+import SkyChart from "@/components/atlas/SkyChart";
+import { Text } from "@/components/ui/Text";
+import Tilt from "@/components/ui/Tilt";
 import type { AboutData } from "@/types";
 
 interface AboutProps {
@@ -9,145 +9,58 @@ interface AboutProps {
 }
 
 export default function About({ data }: AboutProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const paragraphsRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add(REDUCED, () => {
-        gsap.set(statsRef.current!.children, { opacity: 1, y: 0 });
-      });
-
-      mm.add(MOTION_OK, () => {
-        const split = SplitText.create(headingRef.current, {
-          type: "chars, words",
-          mask: "chars",
-        });
-        gsap.from(split.chars, {
-          yPercent: 110,
-          duration: 0.8,
-          ease: "power4.out",
-          stagger: 0.03,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 75%",
-            once: true,
-          },
-        });
-
-        gsap.from(statsRef.current!.children, {
-          y: 20,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.08,
-          scrollTrigger: {
-            trigger: statsRef.current,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      });
-
-      mm.add(`${MOTION_OK} and ${DESKTOP}`, () => {
-        const lineSplit = SplitText.create(
-          paragraphsRef.current!.querySelectorAll("p"),
-          { type: "lines", mask: "lines" }
-        );
-
-        lineSplit.lines.forEach((line) => {
-          gsap.fromTo(
-            line,
-            { opacity: 0.15 },
-            {
-              opacity: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: line,
-                start: "top 85%",
-                end: "top 55%",
-                scrub: true,
-              },
-            }
-          );
-        });
-      });
-
-      mm.add(`${MOTION_OK} and (max-width: 767px)`, () => {
-        gsap.from(paragraphsRef.current!.children, {
-          y: 24,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.12,
-          scrollTrigger: {
-            trigger: paragraphsRef.current,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      });
-    },
-    { scope: sectionRef }
-  );
-
   return (
     <section
-      ref={sectionRef}
       id="about"
-      className="relative isolate py-32 md:py-40 px-6"
+      data-atlas-about
+      className="wrap grid gap-x-[clamp(1.75rem,5vw,5.5rem)] md:min-h-[175vh] md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"
     >
-      <div
-        aria-hidden
-        className="absolute -z-10 pointer-events-none top-24 -left-56 w-[36rem] h-[36rem] opacity-10 bg-[radial-gradient(closest-side,var(--color-accent),transparent_72%)]"
-      />
-      <div
-        aria-hidden
-        className="absolute -z-10 pointer-events-none bottom-10 right-0 w-[28rem] h-[28rem] opacity-[0.08] bg-[radial-gradient(closest-side,var(--color-primary),transparent_72%)]"
-      />
-      <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12">
-        <div className="lg:col-span-4">
-          <h2
-            ref={headingRef}
-            className="font-display font-bold text-text-main text-5xl md:text-6xl tracking-[-0.02em] lg:sticky lg:top-32"
-          >
-            {data.title}
-          </h2>
-        </div>
+      <div className="flex items-center justify-center pt-24 md:sticky md:top-0 md:h-svh md:pt-16">
+        <SkyChart content={data.sky} />
+      </div>
 
-        <div className="lg:col-span-8 flex flex-col gap-16">
-          <div ref={paragraphsRef} className="flex flex-col gap-6">
-            {data.paragraphs.map((p, i) => (
-              <p
-                key={i}
-                className="text-text-muted leading-relaxed text-lg md:text-xl max-w-[60ch]"
-              >
-                {p}
-              </p>
-            ))}
-          </div>
+      <div className="flex flex-col gap-6 py-14 md:pb-[20vh] md:pt-[16vh]">
+        <Tilt className="mb-2 h-60 w-[13.5rem]">
+          <Image
+            src={data.photo}
+            alt={data.photoAlt}
+            width={216}
+            height={240}
+            className="h-full w-full object-cover grayscale transition-[filter] duration-500 hover:grayscale-0"
+          />
+        </Tilt>
+        <Text
+          as="h2"
+          reveal
+          text={data.title}
+          className="font-display text-5xl font-bold tracking-[-0.025em] md:text-6xl xl:text-7xl"
+        />
+        {data.paragraphs.map((paragraph, i) => (
+          <Text
+            key={i}
+            as="p"
+            text={paragraph}
+            className="max-w-[52ch] text-lg leading-relaxed"
+          />
+        ))}
 
-          <div
-            ref={statsRef}
-            className="grid grid-cols-2 md:grid-cols-4 border-y border-border"
-          >
-            {data.highlights.map((h) => (
-              <div
-                key={h.label}
-                className="flex flex-col gap-1 min-w-0 px-4 py-6 border-border even:border-l md:border-l md:first:border-l-0 md:first:pl-0 [&:nth-child(-n+2)]:border-b md:[&:nth-child(-n+2)]:border-b-0"
-              >
-                <p className="font-display font-bold text-text-main text-xl md:text-2xl break-words">
-                  {h.value}
-                </p>
-                <p className="font-mono text-text-muted text-xs tracking-widest uppercase">
-                  {h.label}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
+        <dl className="mt-4 grid max-w-[34rem] grid-cols-2 gap-x-8 gap-y-6 border-y border-border py-6">
+          {data.highlights.map((item, i) => (
+            <div key={i} className="flex flex-col-reverse">
+              <Text as="dt" text={item.label} className="text-sm text-text-muted" />
+              <Text
+                as="dd"
+                text={item.value}
+                className="font-display text-xl font-bold md:text-2xl"
+              />
+            </div>
+          ))}
+        </dl>
+        <Text
+          as="p"
+          text={data.sky.note}
+          className="max-w-[52ch] text-sm leading-relaxed text-text-muted"
+        />
       </div>
     </section>
   );
