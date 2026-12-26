@@ -91,6 +91,7 @@ Superfícies planas: a separação vem de espaço, cor e linha de 1px. Não há 
 - **Botão principal:** fundo na cor do texto, letra na cor do fundo, preenche com o destaque. **Secundário:** borda de 1px, preenche com a cor do texto.
 - **Enviar:** a frase dá lugar a um ponto em órbita e depois a um certo desenhado, sem o botão mudar de tamanho. No erro, balança uma vez.
 - **Links de texto:** no hover, o sublinhado sai pela direita e é redesenhado pela esquerda.
+- **Roda de projetos:** os nomes ficam numa órbita grande à esquerda, cada um com seu planeta; o ativo é o que está no horizonte, com o ponto de destaque. A página fica fixa e a rolagem gira a roda. Os pontos desmontam um projeto e montam o outro em pouco mais de 1 segundo. No celular e no tablet a ordem é forma, texto e roda deitada embaixo, como um horizonte: rolar ou deslizar para o lado passa os projetos da esquerda para a direita.
 - **Configurações:** botão redondo no header que cresce e vira o painel; o ícone vira um X. Tema em seletor deslizante; movimento, cometa e abertura em interruptores (ligado é o sol, desligado a lua cobre o sol). Só entra opção que ajuda quem visita; cor, velocidade e quantidade de estrelas são decisão de design. No celular fica no canto do menu e cresce para cima.
 - **Foto do Sobre:** inclina até 13 graus na direção do mouse, com um brilho que acompanha a ponta do cometa, e volta devagar. No toque, fica parada.
 - **Interações novas:** suaves, com começo e fim visíveis. Nada muda de cor de uma vez. Referência de tempos: transitions.dev.

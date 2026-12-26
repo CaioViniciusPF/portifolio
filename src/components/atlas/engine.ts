@@ -29,11 +29,18 @@ interface Program {
   attributes: Record<string, Attribute>;
 }
 
+// Trecho da rolagem em que os pontos ficam parados. O dos projetos guarda várias formas.
+interface Station {
+  start: number;
+  end: number;
+}
+
 interface Slot {
   element: HTMLElement;
   image: HTMLImageElement | null;
   shape: ShapeName;
   stage: HTMLElement;
+  wheel: boolean;
   solid: number;
   positions?: WebGLBuffer;
   colors?: WebGLBuffer;
@@ -47,6 +54,8 @@ export interface AtlasOptions {
 
 const WIDE = 768;
 const MAX_DPR = 1.5;
+// Tempo para os pontos desfazerem um projeto e montarem o vizinho, em ms.
+const WHEEL_TIME = 1150;
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
@@ -152,11 +161,16 @@ export class Atlas {
   private chartEnd = 1;
   private enterStart = 0;
   private enterEnd = 1;
-  private keys: [number, number][] = [];
+  private stations: Station[] = [];
 
   private sky = { target: 0, value: 0 };
   private enter = { target: 0, value: 0 };
   private mix = { target: 0, value: 0 };
+  // Nos projetos a troca é por tempo, não por rolagem: os pontos nunca param pela metade.
+  private wheel = { from: 0, to: 0, value: 0, elapsed: 0, duration: 0 };
+  private wheelPinned = false;
+  private wheelAway = false;
+  private wheelStation = -1;
   private hour = { target: 0, value: 0 };
   private tilt = { target: [0, 0], value: [0, 0] };
   private mouse = [-999, -999, 0];
@@ -231,6 +245,20 @@ export class Atlas {
     this.dirty = true;
   }
 
+  setWheel(index: number) {
+    const { wheel } = this;
+    if (index === wheel.to) return;
+    const distance = Math.abs(index - wheel.value);
+    Object.assign(wheel, {
+      from: wheel.value,
+      to: index,
+      elapsed: 0,
+      duration: WHEEL_TIME * (0.7 + 0.3 * distance) * (this.wheelPinned ? 1 : 0.35),
+    });
+    if (this.options.reduced) wheel.value = index;
+    this.dirty = true;
+  }
+
   setReduced(reduced: boolean) {
     this.options.reduced = reduced;
     if (reduced) {
@@ -278,7 +306,16 @@ export class Atlas {
       this.tilt.value[axis] +=
         (this.tilt.target[axis] - this.tilt.value[axis]) * ease * 0.5;
 
+    const { wheel } = this;
+    const turning = wheel.value !== wheel.to;
+    if (turning) {
+      wheel.elapsed += dt;
+      const t = this.options.reduced || this.wheelAway ? 1 : clamp(wheel.elapsed / wheel.duration);
+      wheel.value = t === 1 ? wheel.to : wheel.from + (wheel.to - wheel.from) * smooth(t);
+    }
+
     const moving =
+      turning ||
       this.dirty ||
       this.intro.flight < 1 ||
       this.intro.sky < 1 ||
@@ -413,9 +450,14 @@ export class Atlas {
         element,
         image: element.querySelector("img"),
         shape: element.dataset.atlasSlot as ShapeName,
-        stage: element.closest<HTMLElement>("[data-atlas-stage]") ?? element,
+        stage: element.closest<HTMLElement>("[data-atlas-stage], [data-atlas-wheel]") ?? element,
+        wheel: element.closest("[data-atlas-wheel]") !== null,
         solid: 0,
       }));
+    const index = Number(
+      document.querySelector<HTMLElement>("[data-atlas-wheel]")?.dataset.atlasWheel ?? 0
+    );
+    this.wheel.from = this.wheel.to = this.wheel.value = index;
   }
 
   // Em que trecho da rolagem cada forma fica parada; entre um trecho e outro os pontos viajam.
@@ -446,20 +488,27 @@ export class Atlas {
         ? top + this.about.offsetHeight - h * 1.12
         : chart.bottom + scroll - h * 0.35;
     }
-    this.keys = this.slots.map(({ element, stage }) => {
-      if (wide) {
-        const top = stage.getBoundingClientRect().top + scroll;
-        return [
-          top - h * 0.02,
-          top + Math.max(h * 0.24, stage.offsetHeight - h * 1.26),
-        ];
+    const stations = new Map<HTMLElement, Station>();
+    for (const { element, stage, wheel } of this.slots) {
+      if (stations.has(stage)) continue;
+      const top = stage.getBoundingClientRect().top + scroll;
+      if (wheel) {
+        stations.set(stage, { start: top - h * 0.02, end: top + stage.offsetHeight - h });
+      } else if (wide) {
+        stations.set(stage, {
+          start: top - h * 0.02,
+          end: top + Math.max(h * 0.24, stage.offsetHeight - h * 1.26),
+        });
+      } else {
+        const box = element.getBoundingClientRect();
+        const center = box.top + box.height / 2 + scroll - h * 0.42;
+        stations.set(stage, { start: center - h * 0.16, end: center + h * 0.3 });
       }
-      const box = element.getBoundingClientRect();
-      const center = box.top + box.height / 2 + scroll - h * 0.42;
-      return [center - h * 0.16, center + h * 0.3];
-    });
-    if (this.keys.length) {
-      this.enterEnd = this.keys[0][0];
+    }
+    this.stations = [...stations.values()];
+    this.wheelStation = [...stations.keys()].findIndex((stage) => "atlasWheel" in stage.dataset);
+    if (this.stations.length) {
+      this.enterEnd = this.stations[0].start;
       this.enterStart = Math.max(this.enterStart, this.enterEnd - h * 1.5);
     }
     this.dirty = true;
@@ -584,11 +633,14 @@ export class Atlas {
       clamp((y - this.enterStart) / (this.enterEnd - this.enterStart))
     );
     let mix = 0;
-    for (let i = 0; i < this.keys.length - 1; i++) {
-      const to = this.keys[i + 1][0];
-      const from = Math.max(this.keys[i][1], to - h * 1.4);
+    for (let i = 0; i < this.stations.length - 1; i++) {
+      const to = this.stations[i + 1].start;
+      const from = Math.max(this.stations[i].end, to - h * 1.4);
       mix += clamp((y - from) / (to - from));
     }
+    const pinned = this.stations[this.wheelStation];
+    this.wheelPinned = !!pinned && y >= pinned.start - h * 0.5 && y <= pinned.end + h * 0.2;
+    this.wheelAway = !pinned || y < pinned.start - h || y > pinned.end + h;
     this.mix.target = snap(mix);
     this.dirty = true;
   }
@@ -613,7 +665,8 @@ export class Atlas {
     const { gl, slots } = this;
     const sky = this.sky.value;
     const enter = this.shapesReady ? this.enter.value : 0;
-    const mix = this.mix.value;
+    // Depois da roda, os índices pulam as formas que ela guarda.
+    const mix = this.mix.value + this.wheel.value;
     const chart = this.chart?.getBoundingClientRect();
     const radius = chart ? (chart.width / 224) * 100 : 1;
     const matrix = skyMatrix(Date.now() + (this.hour.value - (1 - sky) * 3) * 36e5);

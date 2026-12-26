@@ -11,7 +11,7 @@ Portfólio de uma página em que os mesmos pontos formam o nome, o céu de Forta
 | Abertura | Os pontos surgem aos poucos e se reúnem no nome |
 | Sobre | O céu de Fortaleza calculado com um catálogo real de estrelas; dá para girar pelas horas do dia |
 | Habilidades | Uma constelação por área, com filtro que mostra o que foi usado em cada projeto |
-| Projetos | Os pontos se reorganizam na forma de cada projeto conforme a rolagem |
+| Projetos | Uma roda de opções: ao rolar, clicar ou arrastar, os pontos desmontam um projeto e montam o outro |
 | Tema | Claro é a carta impressa, escuro é o céu. A troca é um eclipse, com a View Transition API |
 | Idioma | Português e inglês, trocados letra por letra sem recarregar a página |
 | Configurações | Quem visita escolhe tema, movimento, cursor e se a abertura toca |
