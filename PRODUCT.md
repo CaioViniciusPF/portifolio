@@ -11,7 +11,7 @@ Recrutadores e desenvolvedores avaliando o Caio Vinicius (desenvolvedor full sta
 Portfólio de uma página baseado no currículo, onde os projetos são expostos. Precisa ser animado e diferente e, ainda assim, deixar claro com o que o Caio trabalha. Sucesso = o recrutador entender o perfil, lembrar do site e mandar mensagem pelo formulário (Resend). Conteúdo 100% em `src/lib/data.ts`/`data.en.ts` (pt-BR/en), nunca hardcoded.
 
 ## Brand Personality
-Editorial, tecnicamente vivo, caloroso. Conceito "Atlas celeste": tema claro é a carta impressa em papel creme, tema escuro é o céu. O texto é honesto: nada de credencial inflada.
+Editorial, tecnicamente vivo, caloroso. Conceito "Atlas celeste": tema claro é a carta impressa em papel cinza-lua, tema escuro é o céu. O texto é honesto: nada de credencial inflada.
 
 ## Anti-references
 - Template de portfólio dev genérico: grids de cards uniformes, pills de skills, hero-metric.

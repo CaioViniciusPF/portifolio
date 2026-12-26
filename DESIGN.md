@@ -2,19 +2,22 @@
 name: Portfólio Caio Vinicius
 description: Atlas celeste: os mesmos pontos formam o nome, o céu e cada projeto
 colors:
-  coral-nebulosa: "#d55d63"
-  teal-anel: "#548c82"
-  creme-solar: "#fcfade"
-  vinho-eclipse: "#452d3d"
-  malva-apagada: "#6d5463"
-  poeira-de-estrela: "#f0eed4"
-  ouro-palido: "#d1ce95"
-  meia-noite-sideral: "#12122b"
-  teal-claro: "#6fb0a4"
-  salvia-lunar: "#aaaa91"
-  cinza-poeira: "#b4b3a6"
-  noite-surface: "#1d1d3d"
-  noite-borda: "#3d3d58"
+  papel-lunar: "#f2f3f5"
+  tinta: "#16171c"
+  tinta-suave: "#545559"
+  azul-terra: "#3a45d6"
+  papel-surface: "#e0e1e4"
+  papel-borda: "#bdbec1"
+  onda-clara-1: "#e1e3ea"
+  onda-clara-2: "#e9e6f0"
+  noite: "#0e0f14"
+  luar: "#eff0f4"
+  luar-suave: "#b0b1b5"
+  azul-luar: "#98a3ff"
+  noite-surface: "#202126"
+  noite-borda: "#44454a"
+  onda-escura-1: "#24262f"
+  onda-escura-2: "#1c2338"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, sans-serif"
@@ -53,7 +56,7 @@ spacing:
 
 ## 1. Conceito
 
-**Atlas celeste.** O tema claro é a carta celeste impressa em papel creme. O tema escuro é o céu de verdade. Os pontos são os mesmos nos dois, e atravessam a página inteira: formam o nome, viram o céu de Fortaleza, desenham cada projeto e terminam num envelope.
+**Atlas celeste.** O tema claro é a carta celeste impressa em papel cinza-lua. O tema escuro é o céu de verdade. Os pontos são os mesmos nos dois, e atravessam a página inteira: formam o nome, viram o céu de Fortaleza, desenham cada projeto e terminam num envelope.
 
 A ideia única substitui a regra antiga de "um efeito de GSAP diferente por seção". Uma animação nova só entra se servir a essa ideia.
 
@@ -63,17 +66,20 @@ O que não muda: o texto é sempre HTML real, legível sem o canvas, e a página
 
 | Papel | Claro | Escuro |
 |---|---|---|
-| Fundo | #fcfade | #12122b |
-| Texto | #452d3d | #fcfade |
-| Texto secundário | #6d5463 | #b4b3a6 |
-| Destaque | #d55d63 | #6fb0a4 |
-| Superfície | #f0eed4 | #1d1d3d |
-| Borda | #d1ce95 | #3d3d58 |
+| Fundo | #f2f3f5 | #0e0f14 |
+| Texto | #16171c | #eff0f4 |
+| Texto secundário | #545559 | #b0b1b5 |
+| Destaque | #3a45d6 | #98a3ff |
+| Superfície | #e0e1e4 | #202126 |
+| Borda | #bdbec1 | #44454a |
+| Degradê 1 | #e1e3ea | #24262f |
+| Degradê 2 | #e9e6f0 | #1c2338 |
 
+- Paleta **Lua**, escolhida pelo Caio em 26/12/2026: neutros quase sem cor e um azul só, da mesma família nos dois temas. O azul marca o que é ativo ou clicável; não usar uma segunda cor de destaque.
 - O degradê do fundo usa `--color-wave-1` e `--color-wave-2`.
 - Toda cor de componente entra por token (`var(--color-*)`). O motor WebGL lê os mesmos tokens e observa a classe do `<html>`.
 - Alpha do Tailwind em token (`text-accent/70`) é ignorado e sai opaco. Usar `opacity-*` ou `color-mix`.
-- O fundo tem uma onda de cor larga e lenta: creme e pêssego no claro, índigo e azul-petróleo no escuro. Ela nunca pode atrapalhar a leitura.
+- O fundo tem uma onda de cor larga e lenta: cinza-azulado e lilás bem leves no claro, grafite e azul-noite no escuro. Ela nunca pode atrapalhar a leitura.
 
 ## 3. Tipografia
 

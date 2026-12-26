@@ -17,8 +17,6 @@ const config: Config = {
         "out-expo": "cubic-bezier(0.16, 1, 0.3, 1)",
       },
       colors: {
-        primary: "var(--color-primary)",
-        secondary: "var(--color-secondary)",
         background: "var(--color-background)",
         accent: "var(--color-accent)",
         "text-main": "var(--color-text)",

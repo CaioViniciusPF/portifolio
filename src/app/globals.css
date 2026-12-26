@@ -4,34 +4,29 @@
 
 :root {
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --color-primary: #548c82;
-  --color-secondary: #d1ce95;
-  --color-background: #fcfade;
-  --color-accent: #d55d63;
-  --color-text: #452d3d;
-
-  --color-text-muted: #6d5463;
-  --color-surface: #f0eed4;
-  --color-border: #d1ce95;
+  --color-background: #f2f3f5;
+  --color-surface: #e0e1e4;
+  --color-border: #bdbec1;
+  --color-text: #16171c;
+  --color-text-muted: #545559;
+  --color-accent: #3a45d6;
 
   /* Degradê do fundo. Hex de 6 dígitos: o motor de pontos lê estes valores. */
-  --color-wave-1: #fbeacc;
-  --color-wave-2: #eff0cc;
+  --color-wave-1: #e1e3ea;
+  --color-wave-2: #e9e6f0;
 }
 
 .dark {
-  --color-primary: #aaaa91;
-  --color-secondary: #848478;
-  --color-background: #12122b;
-  --color-accent: #6fb0a4;
-  --color-text: #fcfade;
+  --color-background: #0e0f14;
+  --color-surface: #202126;
+  --color-border: #44454a;
+  --color-text: #eff0f4;
+  --color-text-muted: #b0b1b5;
+  --color-accent: #98a3ff;
 
-  --color-text-muted: #b4b3a6;
-  --color-surface: #1d1d3d;
-  --color-border: #3d3d58;
-
-  --color-wave-1: #2b2666;
-  --color-wave-2: #174054;
+  /* Degradê do fundo. Hex de 6 dígitos: o motor de pontos lê estes valores. */
+  --color-wave-1: #24262f;
+  --color-wave-2: #1c2338;
 }
 
 html {
@@ -1381,8 +1376,8 @@ h3 {
   inset: 0;
   background: radial-gradient(
     circle at var(--glare-x, 50%) var(--glare-y, 50%),
-    rgb(255 250 225 / 0.4),
-    rgb(255 250 225 / 0.12) 30%,
+    rgb(240 243 255 / 0.4),
+    rgb(240 243 255 / 0.12) 30%,
     transparent 60%
   );
   mix-blend-mode: soft-light;

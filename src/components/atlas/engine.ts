@@ -248,7 +248,7 @@ export class Atlas {
   }
 
   // Relê os tokens do CSS. O desenho sai na hora, para entrar na foto da troca de tema.
-  refreshColors() {
+  private refreshColors() {
     this.readColors();
     this.draw(performance.now(), 1);
     this.dirty = true;

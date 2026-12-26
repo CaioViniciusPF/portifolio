@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Atlas from "@/components/atlas/Atlas";
 import Comet from "@/components/atlas/Comet";
 import HoverFill from "@/components/ui/HoverFill";
@@ -14,12 +13,6 @@ import Contact from "@/components/sections/Contact";
 import { useLanguage } from "@/components/ui/LanguageProvider";
 import { siteData } from "@/lib/data";
 import { siteDataEn } from "@/lib/data.en";
-
-// Laboratório de paletas: fica fora do site publicado.
-const PaletteLab =
-  process.env.NODE_ENV === "development"
-    ? dynamic(() => import("@/components/dev/PaletteLab"), { ssr: false })
-    : null;
 
 export default function SiteContent() {
   const { locale } = useLanguage();
@@ -39,7 +32,6 @@ export default function SiteContent() {
       <Atlas />
       <Comet />
       <HoverFill />
-      {PaletteLab && <PaletteLab />}
     </>
   );
 }
