@@ -156,6 +156,8 @@ export class Atlas {
   private dot = 2;
   private ink = [0, 0, 0];
   private accent = [0, 0, 0];
+  private background: number[] = [1, 1, 1];
+  private waves: [number[], number[]] = [[1, 1, 1], [1, 1, 1]];
   private dark = 0;
 
   private chartEnd = 1;
@@ -242,6 +244,13 @@ export class Atlas {
 
   setHour(hours: number) {
     this.hour.target = hours;
+    this.dirty = true;
+  }
+
+  // Relê os tokens do CSS. O desenho sai na hora, para entrar na foto da troca de tema.
+  refreshColors() {
+    this.readColors();
+    this.draw(performance.now(), 1);
     this.dirty = true;
   }
 
@@ -438,6 +447,8 @@ export class Atlas {
     };
     this.ink = read("--color-text");
     this.accent = read("--color-accent");
+    this.background = read("--color-background");
+    this.waves = [read("--color-wave-1"), read("--color-wave-2")];
     this.dark = document.documentElement.classList.contains("dark") ? 1 : 0;
   }
 
@@ -610,11 +621,7 @@ export class Atlas {
     observer.observe(document.body);
     on("resize", relayout);
 
-    const theme = new MutationObserver(() => {
-      this.readColors();
-      this.draw(performance.now(), 1);
-      this.dirty = true;
-    });
+    const theme = new MutationObserver(() => this.refreshColors());
     theme.observe(document.documentElement, { attributeFilter: ["class"] });
     this.cleanups.push(() => {
       window.clearTimeout(timer);
@@ -791,6 +798,9 @@ export class Atlas {
     bg.uniform1f(w.uDark, this.dark);
     bg.uniform1f(w.uDpr, this.dpr);
     bg.uniform1f(w.uReveal, this.intro.sky);
+    bg.uniform3fv(w.uBg, this.background);
+    bg.uniform3fv(w.uW1, this.waves[0]);
+    bg.uniform3fv(w.uW2, this.waves[1]);
     bg.drawArrays(bg.TRIANGLES, 0, 3);
 
     bindProgram(bg, this.stars);

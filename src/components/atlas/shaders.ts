@@ -105,16 +105,14 @@ attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}
 
 // Fundo: três ondas longas somadas, com grão fino para o degradê não formar faixas.
 export const WAVE_FRAGMENT = /* glsl */ `
-precision highp float;uniform vec2 uRes;uniform float uT,uY,uDark,uDpr,uReveal;
+precision highp float;uniform vec2 uRes;uniform float uT,uY,uDark,uDpr,uReveal;uniform vec3 uBg,uW1,uW2;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){vec2 px=gl_FragCoord.xy/uDpr,q=px/uRes;q.y=1.-q.y;float k=uRes.x/uRes.y;vec2 p=vec2(q.x*k,q.y);
  float t=uT*.11,y=uY*.55;
  float edge=.52+.2*sin(p.x*1.5+t*1.7+y)+.13*sin(p.x*2.7-t*1.1+y*1.7+1.3)+.1*sin(t*.8+y*.6);
  float w=smoothstep(-.34,.42,p.y-edge+.12*sin(p.x*3.1+p.y*2.3+t));
  float c=.5+.5*sin(p.x*1.2-p.y*1.6+t*1.3+y*1.2);
- vec3 night=mix(vec3(.0706,.0706,.1686),mix(vec3(.17,.15,.40),vec3(.09,.25,.33),c*.75),w);
- vec3 paper=mix(vec3(.988,.980,.871),mix(vec3(.984,.918,.800),vec3(.937,.941,.800),c),w*.85);
- vec3 o=mix(mix(vec3(.988,.980,.871),vec3(.0706,.0706,.1686),uDark),mix(paper,night,uDark),uReveal);
+ vec3 o=mix(uBg,mix(uW1,uW2,c*mix(1.,.75,uDark)),w*mix(.85,1.,uDark)*uReveal);
  o+=(h(gl_FragCoord.xy+fract(uT)*61.)-.5)*mix(.012,.026,uDark);
  gl_FragColor=vec4(o,1.);}
 `;

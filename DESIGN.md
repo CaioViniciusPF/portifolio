@@ -70,6 +70,7 @@ O que não muda: o texto é sempre HTML real, legível sem o canvas, e a página
 | Superfície | #f0eed4 | #1d1d3d |
 | Borda | #d1ce95 | #3d3d58 |
 
+- O degradê do fundo usa `--color-wave-1` e `--color-wave-2`.
 - Toda cor de componente entra por token (`var(--color-*)`). O motor WebGL lê os mesmos tokens e observa a classe do `<html>`.
 - Alpha do Tailwind em token (`text-accent/70`) é ignorado e sai opaco. Usar `opacity-*` ou `color-mix`.
 - O fundo tem uma onda de cor larga e lenta: creme e pêssego no claro, índigo e azul-petróleo no escuro. Ela nunca pode atrapalhar a leitura.

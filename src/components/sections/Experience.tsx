@@ -73,7 +73,7 @@ export default function Experience({ data, education }: ExperienceProps) {
             const period = item.querySelector<HTMLElement>("[data-period]");
 
             const tl = gsap.timeline({
-              scrollTrigger: { trigger: item, start: "top 80%", once: true },
+              scrollTrigger: { trigger: item, start: "top 80%" },
             });
 
             tl.from(item, {
@@ -107,7 +107,6 @@ export default function Experience({ data, education }: ExperienceProps) {
             scrollTrigger: {
               trigger: educationRef.current,
               start: "top 85%",
-              once: true,
             },
           });
         }

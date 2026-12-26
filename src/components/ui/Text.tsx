@@ -96,8 +96,9 @@ export function Text<T extends ElementType = "span">({
       ScrollTrigger.create({
         trigger: element,
         start: "top 85%",
-        once: true,
+        // Sem `once`: um gatilho que se apaga durante a criação dos outros derruba a página.
         onEnter: () => {
+          if (revealed.current) return;
           revealed.current = true;
           gsap.set(element, { autoAlpha: 1 });
           const split = SplitText.create(element, {

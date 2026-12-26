@@ -13,6 +13,10 @@
   --color-text-muted: #6d5463;
   --color-surface: #f0eed4;
   --color-border: #d1ce95;
+
+  /* Degradê do fundo. Hex de 6 dígitos: o motor de pontos lê estes valores. */
+  --color-wave-1: #fbeacc;
+  --color-wave-2: #eff0cc;
 }
 
 .dark {
@@ -25,6 +29,9 @@
   --color-text-muted: #b4b3a6;
   --color-surface: #1d1d3d;
   --color-border: #3d3d58;
+
+  --color-wave-1: #2b2666;
+  --color-wave-2: #174054;
 }
 
 html {
@@ -106,9 +113,9 @@ html.lenis body {
   background: radial-gradient(
     circle at var(--vt-x) var(--vt-y),
     transparent calc(var(--vt-r) - 1px),
-    #d55d63 var(--vt-r),
-    #d55d63 calc(var(--vt-r) + 2px),
-    #d55d6355 calc(var(--vt-r) + 5px),
+    var(--color-accent) var(--vt-r),
+    var(--color-accent) calc(var(--vt-r) + 2px),
+    color-mix(in srgb, var(--color-accent) 33%, transparent) calc(var(--vt-r) + 5px),
     transparent calc(var(--vt-r) + 30px)
   );
 }
