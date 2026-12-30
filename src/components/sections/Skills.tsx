@@ -17,7 +17,7 @@ export default function Skills({ data, projects }: SkillsProps) {
     <section
       id="skills"
       data-atlas-stage
-      className="wrap grid gap-x-[clamp(1.75rem,5vw,5.5rem)] py-24 md:py-40 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
+      className="wrap grid content-center gap-x-[clamp(1.75rem,5vw,5.5rem)] py-24 md:py-40 lg:min-h-svh lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"
     >
       <div>
         <Text
@@ -28,12 +28,7 @@ export default function Skills({ data, projects }: SkillsProps) {
         />
 
         <div className="mb-6 flex flex-col gap-3">
-          <Text
-            as="p"
-            id="skills-filter"
-            text={data.usedInLabel}
-            className="text-text-muted"
-          />
+          <Text as="p" id="skills-filter" text={data.usedInLabel} className="text-text-muted" />
           <div role="group" aria-labelledby="skills-filter" className="flex flex-wrap gap-2">
             {projects.map((project, i) => (
               <button
@@ -78,9 +73,12 @@ export default function Skills({ data, projects }: SkillsProps) {
         ))}
       </div>
 
-      <div className="hidden lg:block">
-        <div className="sticky top-0 flex h-svh items-center">
-          <div data-atlas-slot="constellation" aria-hidden className="aspect-square w-full" />
+      {/* Fora do fluxo: quem dá a altura é o texto, e o desenho se centraliza nele em qualquer tela. */}
+      <div className="relative hidden lg:block">
+        <div className="absolute inset-0">
+          <div className="sticky top-0 flex h-svh max-h-full items-center">
+            <div data-atlas-slot="constellation" aria-hidden className="aspect-square w-full" />
+          </div>
         </div>
       </div>
     </section>

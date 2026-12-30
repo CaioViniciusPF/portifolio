@@ -10,6 +10,13 @@ const CLICKABLE = "a, button, label, summary, input[type='range'], [role='button
 const TRAIL_MS = 340;
 const TRAIL_WIDTH = 7;
 const STEP = 5;
+// Do brilho largo e fraco ao miolo. Mais camadas, degradê mais liso.
+const BANDS = [
+  { spread: 3.2, alpha: 0.05, layers: 4 },
+  { spread: 2.3, alpha: 0.06, layers: 4 },
+  { spread: 1.6, alpha: 0.08, layers: 6 },
+  { spread: 1, alpha: 0.95, layers: 48 },
+];
 
 interface TrailPoint {
   x: number;
@@ -115,28 +122,47 @@ export default function Comet() {
           }
           path.push({ ...position, time: trail[trail.length - 1].time });
 
-          context.strokeStyle = getComputedStyle(canvas).color;
-          for (const glow of [true, false]) {
-            for (let i = 1; i < path.length; i++) {
-              const from = path[i - 1];
-              const to = path[i];
-              const length = Math.hypot(to.x - from.x, to.y - from.y);
-              if (!length) continue;
-              const age = (now - to.time) / TRAIL_MS;
-              const life = Math.max(0, 1 - age);
-              // O brilho nasce estreito na bolinha e abre logo atrás dela.
-              const spread = glow ? 1 + 2 * Math.min(1, age * 5) : 1;
-              // Cada trecho invade um pouco o anterior para não aparecer emenda.
-              const overlap = 0.6 / length;
-              context.globalAlpha = (glow ? 0.1 : 0.95) * life * Math.sqrt(life);
-              context.lineWidth = Math.max(0.6, TRAIL_WIDTH * spread * life);
+          const ribbon = path.map((point, i) => {
+            const before = path[Math.max(0, i - 1)];
+            const after = path[Math.min(path.length - 1, i + 1)];
+            const length = Math.hypot(after.x - before.x, after.y - before.y) || 1;
+            const age = (now - point.time) / TRAIL_MS;
+            return {
+              x: point.x,
+              y: point.y,
+              nx: (before.y - after.y) / length,
+              ny: (after.x - before.x) / length,
+              age,
+              life: Math.min(1, Math.max(0, 1 - age)),
+            };
+          });
+
+          // Faixas inteiras empilhadas, cada uma começando mais perto da bolinha: a opacidade
+          // cresce sem emendas. Trechos translúcidos separados deixam riscos em cada junção.
+          context.fillStyle = getComputedStyle(canvas).color;
+          for (const { spread, alpha, layers } of BANDS) {
+            let start = 0;
+            let covered = 0;
+            for (let layer = 1; layer <= layers; layer++) {
+              const reach = layer / layers;
+              const life = Math.pow((layer - 0.5) / layers, 2 / 3);
+              while (start < ribbon.length && ribbon[start].life < life) start++;
+              if (ribbon.length - start < 2) break;
+
+              const total = alpha * reach;
+              context.globalAlpha = (total - covered) / (1 - covered);
+              covered = total;
               context.beginPath();
-              context.moveTo(
-                from.x - (to.x - from.x) * overlap,
-                from.y - (to.y - from.y) * overlap
-              );
-              context.lineTo(to.x, to.y);
-              context.stroke();
+              for (const side of [1, -1]) {
+                for (let k = start; k < ribbon.length; k++) {
+                  const point = ribbon[side === 1 ? k : ribbon.length - 1 - k + start];
+                  // O brilho nasce estreito na bolinha e abre logo atrás dela.
+                  const open = 1 + (spread - 1) * Math.min(1, point.age * 5);
+                  const half = (Math.max(0.6, TRAIL_WIDTH * open * point.life) / 2) * side;
+                  context.lineTo(point.x + point.nx * half, point.y + point.ny * half);
+                }
+              }
+              context.fill();
             }
           }
         };
